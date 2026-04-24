@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Mi tienda</title>
+
+  <style>
+    body { font-family: Arial; text-align: center; background: #f5f5f5; }
+
+    .producto {
+      background: white;
+      padding: 15px;
+      margin: 15px;
+      display: inline-block;
+      border-radius: 10px;
+      width: 250px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    button {
+      padding: 8px;
+      background: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    input, select {
+      margin: 5px;
+      padding: 5px;
+    }
+
+    #panelAdmin {
+      display: none;
+      background: #ddd;
+      padding: 20px;
+      margin: 20px;
+    }
+  </style>
+
+</head>
+
+<body>
+
+<h1>Mi tienda</h1>
+
+<button onclick="login()">Modo editor</button>
+
+<div id="panelAdmin">
+  <h2>Añadir producto</h2>
+
+  <input id="nombre" placeholder="Nombre"><br>
+  <input id="precio" placeholder="Precio"><br>
+  <input id="descuento" placeholder="Descuento %"><br>
+  <input id="colores" placeholder="Colores (rojo,azul)"><br>
+  <input id="tallas" placeholder="Tallas (S,M,L)"><br>
+
+  <button onclick="añadirProducto()">Añadir</button>
+</div>
+
+<div id="productos"></div>
+
+<script>
+
+let productos = [
+  {
+    nombre: "Camiseta",
+    precio: 20,
+    descuento: 0,
+    colores: ["Rojo","Azul"],
+    tallas: ["S","M","L"]
+  }
+];
+
+function mostrarProductos() {
+  let contenedor = document.getElementById("productos");
+  contenedor.innerHTML = "";
+
+  productos.forEach((p, index) => {
+
+    let precioFinal = p.precio - (p.precio * p.descuento / 100);
+
+    contenedor.innerHTML += `
+      <div class="producto">
+        <h2>${p.nombre}</h2>
+
+        <p>Precio: ${precioFinal}€ ${p.descuento > 0 ? "(Oferta)" : ""}</p>
+
+        <label>Cantidad:</label><br>
+        <input type="number" value="1" min="1" id="cant${index}"><br>
+
+        <label>Color:</label><br>
+        <select>
+          ${p.colores.map(c => `<option>${c}</option>`).join("")}
+        </select><br>
+
+        <label>Talla:</label><br>
+        <select>
+          ${p.tallas.map(t => `<option>${t}</option>`).join("")}
+        </select><br><br>
+
+        <button onclick="comprar(${index}, ${precioFinal}, '${p.nombre}')">
+          Comprar (Bizum)
+        </button>
+
+        <p id="msg${index}"></p>
+      </div>
+    `;
+  });
+}
+
+function comprar(i, precio, nombre) {
+  let cantidad = document.getElementById("cant"+i).value;
+  let total = cantidad * precio;
+
+  document.getElementById("msg"+i).innerText =
+    "Envía " + total + "€ por Bizum al 600123123. Concepto: " + nombre;
+}
+
+function login() {
+  let pass = prompt("Contraseña:");
+
+  if(pass === "1234") {
+    document.getElementById("panelAdmin").style.display = "block";
+  } else {
+    alert("Incorrecto");
+  }
+}
+
+function añadirProducto() {
+  let nombre = document.getElementById("nombre").value;
+  let precio = parseFloat(document.getElementById("precio").value);
+  let descuento = parseFloat(document.getElementById("descuento").value) || 0;
+
+  let colores = document.getElementById("colores").value.split(",");
+  let tallas = document.getElementById("tallas").value.split(",");
+
+  productos.push({ nombre, precio, descuento, colores, tallas });
+
+  mostrarProductos();
+}
+
+mostrarProductos();
+
+</script>
+
+</body>
+
+</html>
